@@ -18,9 +18,12 @@
         "name": "next"
       }
     ],
+    "baseUrl": ".",
     "paths": {
-      "@/*": ["./*"]
-    }
+      "@cooking/*": ["./apps/cooking/*"],
+      "@albion-type/*": ["./packages/*"]
+    },
+    "types": ["vitest/globals"]
   },
   "include": [
     "next-env.d.ts",

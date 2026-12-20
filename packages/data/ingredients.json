@@ -1,0 +1,9 @@
+[
+  { "id": "raw_beef", "gameId": "T8_MEAT", "name": "Raw Beef", "tier": 8 },
+  { "id": "raw_pork", "gameId": "T7_MEAT", "name": "Raw Pork", "tier": 7 },
+  { "id": "pumpkin", "gameId": "T8_PUMPKIN", "name": "Pumpkin", "tier": 8 },
+  { "id": "bread", "gameId": "T4_BREAD", "name": "Bread", "tier": 4 },
+  { "id": "cows_milk", "gameId": "T8_MILK", "name": "Cow's milk", "tier": 8 },
+  { "id": "goose_eggs", "gameId": "T5_EGG", "name": "Goose eggs", "tier": 5 },
+  { "id": "avalonian_energy", "gameId": "QUESTITEM_TOKEN_AVALON", "name": "Avalonian energy", "tier": 7 }
+]

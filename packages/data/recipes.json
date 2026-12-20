@@ -1,0 +1,25 @@
+[
+  {
+    "id": "beef_stew",
+    "name": "Beef Stew",
+    "tier": 8,
+    "portions": 10,
+    "ingredients": [
+      { "id": "raw_beef", "quantity": 72 },
+      { "id": "bread", "quantity": 36 },
+      { "id": "pumpkin", "quantity": 36 }
+    ]
+  },
+  {
+    "id": "avalon_pork_omelette",
+    "name": "Avalonian Pork Omelette",
+    "tier": 7,
+    "portions": 10,
+    "ingredients": [
+      { "id": "cows_milk", "quantity": 36, "isRefundable": true },
+      { "id": "raw_pork", "quantity": 72, "isRefundable": true },
+      { "id": "goose_eggs", "quantity": 18, "isRefundable": true },
+      { "id": "avalonian_energy", "quantity": 90, "isRefundable": false }
+    ]
+  }
+]

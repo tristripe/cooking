@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1,
+    "name": "Basic Sauce",
+    "ingredients": [
+      { "id": "fish", "quantity": 15 },
+      { "id": "seaweed", "quantity": 1 }
+    ]
+  },
+  {
+    "id": 2,
+    "name": "Advanced Sauce",
+    "ingredients": [
+      { "id": "fish", "quantity": 45 },
+      { "id": "seaweed", "quantity": 3 }
+    ]
+  },
+  {
+    "id": 3,
+    "name": "Master Sauce",
+    "ingredients": [
+      { "id": "fish", "quantity": 135 },
+      { "id": "seaweed", "quantity": 9 }
+    ]
+  }
+]
