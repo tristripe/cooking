@@ -1,13 +1,88 @@
 schema: spec-driven
 
-# Project context (optional)
-# Add only constraints that should guide OpenSpec artifacts and workflows.
-# Include constraints an agent cannot infer by reading the code.
-# Keep general project documentation and discoverable codebase facts out.
-# Example:
-#   context: |
-#     Designs and tasks must cover Windows, macOS, and Linux
-#     Write all artifacts in Spanish
+context: |
+  == Назначение ==
+  "cooking" — внутренний калькулятор прибыльности готовки для игры Albion Online (проект monorepo `albion-type`,
+  приложение `apps/cooking`). Игрок выбирает город закупки, рецепты и уровень зачарования блюда (.1/.2/.3 или без),
+  вводит процент возврата ресурсов и при необходимости вручную правит рыночные цены (рыба, водоросли, авалонская энергия).
+  Приложение подтягивает цены ингредиентов с Albion Online Data Project и показывает таблицу: выход блюда с 1000 фокуса,
+  себестоимость порции, цена продажи и маржа по каждому из 4 городов (Fort Sterling, Bridgewatch, Martlock, Brecilien).
+  Пользовательские сценарии:
+    1. При открытии страницы цены предзагружаются на сервере (SSR + React Query hydrate) — таблица видна сразу.
+    2. Смена города закупки → клиентский дозапрос цен → пересчёт себестоимости и маржи.
+    3. Фильтрация по рецептам и уровню зачарования → таблица перестраивается (пустой выбор = показать всё).
+    4. Ручная правка цены → правка перекрывает рыночную цену до сброса (кнопка "Сбросить").
+    5. "Обновить цены" → refetch и индикатор давности данных.
+  Любые изменения в расчётах (себестоимость, маржа, возврат, выход с фокуса) — это изменения бизнес-логики:
+  они требуют явно зафиксированной формулы в specs и тестов на числа.
+
+  == Стек ==
+  Next.js 16.2 (App Router, Turbopack, RSC по умолчанию), React 19.2, TypeScript 5 (strict).
+  UI: Chakra UI v3 (сниппеты `Table.Root`, `Alert.Root`; тема через `createSystem`/`defineConfig`), react-select,
+  framer-motion. Состояние: Zustand 5 (клиентские фильтры и ручные цены), TanStack Query 5 (серверные данные).
+  Тесты: Vitest 4 + jsdom + @testing-library/react + jest-dom (`vitest.setup.ts` подключает только jest-dom,
+  `globals: true`, алиасы `@albion-type/*` дублируются в vitest.config.ts, tsconfig.json и next.config.ts).
+  Линт: ESLint 9 (next core-web-vitals + typescript).
+
+  == Архитектура ==
+  - `app/` — точка входа Next: единственный роут `/` (`page.tsx` — async server component: prefetch цен в
+    QueryClient → HydrationBoundary → PageLayout → RecipeTable), `layout.tsx`, `providers.tsx` (Chakra + QueryClient,
+    `'use client'`). Здесь только композиция, никакой бизнес-логики.
+  - `packages/` — всё остальное, импортируется ТОЛЬКО через алиасы `@albion-type/<pkg>`:
+      `types/`      — доменные типы (Recipe, Ingredient, Sauce, City, Margin, RecipeWithMeta);
+      `data/`       — статические данные: ingredients.json (id → gameId для Albion API), recipes.json, sauces.json,
+                     cities.ts (алиасы городов, имена для API, SELL_PRICES);
+      `api/`        — клиент Albion (`clients/albion.ts`: fetchAlbionHistory по регионам), трансформеры цен,
+                     `server/` — код только для Node.js/Next (fetchAllPrices: Fort Sterling → fallback Bridgewatch,
+                     при ошибке цена 0, задержка 200 мс между запросами);
+      `utils/`      — чистые функции расчёта: calculateCost, calculateMargin (налог 6.5 %, 1000 фокуса),
+                     getQuantityPerFocus, getSauceCost;
+      `store/`      — Zustand: filterStore (город, рецепты, уровни, returnRate), priceStore (только ручные overrides);
+      `hooks/`      — useMarketPrices (React Query, батчи по 5, ошибка если упало ≥ половины), useCityPrices (обёртка
+                     с городом из filterStore);
+      `components/` — атомарный дизайн: molecules (селекторы, инпуты цен, Toolbar, PriceFetcher),
+                     organisms (RecipeTable + useRecipeCalculations — сборка строк таблицы),
+                     templates (PageLayout).
+  - `theme/` — Chakra UI v3: `tokens/colors`, `recipes/table`, `recipes/input`, `system` подключается в providers.
+  Поток данных: Albion API → useMarketPrices (React Query, ключ `['marketPrices', city]`, staleTime 60 с) →
+  merge с overrides из priceStore → utils → RecipeWithMeta[] → RecipeTable.
+
+  == Соглашения по коду ==
+  - Только именованные экспорты (`export const`), без default (кроме Next-страниц/layout и JSON-данных).
+  - Внешние данные — только через React Query; ручные правки — только через priceStore; итог =
+    `{ ...prices, ...overrides }`. Не смешивать их в одном сторе.
+  - Серверный код держать в `packages/api/server/` и не импортировать из клиентских компонентов.
+  - UI-текст и комментарии — на русском; идентификаторы, названия рецептов и городов API — на английском.
+  - Чистые расчёты — функциями в `packages/utils/` без React; компоненты только вызывают их.
+  - Тесты — в папке `__tests__` рядом с модулем, `*.test.ts(x)`, describe/it на русском; сетевые вызовы мокаются
+    через `vi.spyOn` на клиент Albion или `global.fetch`.
+  - Next.js в проекте новее документации из обучающих данных: перед правкой `app/` или использовании API Next
+    читать `node_modules/next/dist/docs/` (правило из AGENTS.md) и учитывать deprecation.
+
+  == Состояние тестов и приоритет покрытия ==
+  Уже покрыто: все 4 утилиты `packages/utils`, клиент `fetchAlbionHistory`, хук `useMarketPrices`
+  (существующие тесты проверяют в основном isSuccess/isError, а не сами значения цен).
+  Приоритет для новых Vitest-тестов (по убыванию):
+    1. `useRecipeCalculations` — оркестратор: merge цен и overrides, фильтры рецептов/уровней, пустой выбор = всё,
+       сортировка уровней, числа маржи. Не покрыт, самая рискованная логика.
+    2. `filterStore` и `priceStore` — set/clear/clearAll, что overrides не трогают базовые цены. Дёшево, не покрыто.
+    3. `fetchAllPrices` — выбор города, fallback Bridgewatch, 0 при ошибке/нет данных, задержка (fake timers).
+       Не покрыт, влияет на SSR-первый экран.
+    4. `transformPrices` + `CITY_MAP` — чистая функция, не покрыта.
+    5. Компоненты: `RecipeTable` (состояния error/loading/empty/данные), `ReturnRateInput` (запятая, клэмп 0–100,
+       debounce 300 мс, blur), `EnergyPriceInput`/`SaucePriceInputs` (override/сброс). Требует сначала добавить
+       алиасы `@albion-type/components` и `@albion-type/hooks` в vitest.config.ts и tsconfig.json.
+
+  == Известные несоответствия (учитывать в задачах, не «открывать» заново) ==
+  - `packages/api/index.ts` реэкспортирует несуществующий `fetchAlbionPrices`; в клиенте есть только
+    `fetchAlbionHistory`. `app/page.tsx` импортирует `getInitialPrices` из этого индекса.
+  - Алиасы `@albion-type/components`, `hooks`, `theme` не зарегистрированы в vitest.config.ts / tsconfig / next.config.
+  - `City`/`CITIES` дублируются в `types/shared.types.ts` и `data/cities.ts`; в `shared.types.ts` есть второй,
+    несовместимый `SauceLevel` ('.1'|'.2'|'.3'), не экспортируемый из индекса.
+  - `packages/api/prices/route.ts` лежит вне `app/` и роутом Next не является; корневой `providers.tsx` — устаревший
+    дубликат `app/providers.tsx`.
+  - В `getQuantityPerFocus` ветка `none` (выход = база × 2) помечена как MOCK.
+  - `structure.txt`, упомянутый в задачах, в репозитории отсутствует; README — шаблонный из create-next-app.
 
 # Per-artifact rules (optional)
 # Add custom rules for specific artifacts.
