@@ -1,8 +1,8 @@
 import sauces from '@albion-type/data/sauces.json';
-import type { SauceLevelOrNone } from '@albion-type/types';
+import type { SauceLevel } from '@albion-type/types';
 
-export const getSauceCost = (level: SauceLevelOrNone, prices: Record<string, number>): number => {
-  if (level === 'none') return 0;
+export const getSauceCost = (level: SauceLevel, prices: Record<string, number>): number => {
+  if (level === 0) return 0;
 
 
   const sauce = (sauces).find((s) => s.id === level);

@@ -1,11 +1,8 @@
 import {Ingredient} from "@albion-type/types/ingridient.types";
 
 
-/** Уровень соуса: 1 = базовый, 2 = продвинутый, 3 = мастерский */
-export type SauceLevel = 1 | 2 | 3;
-
-/** Уровень соуса или его отсутствие */
-export type SauceLevelOrNone = SauceLevel | 'none';
+/** Уровень соуса: 0 = без соуса, 1 = базовый, 2 = продвинутый, 3 = мастерский */
+export type SauceLevel = 0 | 1 | 2 | 3;
 
 export interface Sauce {
   id: SauceLevel;

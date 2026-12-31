@@ -1,24 +1,25 @@
 // packages/store/filterStore.ts
 
 import { create } from 'zustand';
-import type {City, SauceLevelOrNone} from '@albion-type/types';
+import type { SauceLevel } from '@albion-type/types';
+import type { City } from '@albion-type/data/cities';
 
 interface FilterState {
   selectedRecipes: string[];
-  selectedLevels: SauceLevelOrNone[];
+  selectedLevels: SauceLevel[];
   returnRate: number;
 
   selectedCity: City;
   setSelectedCity: (city: City) => void;
 
   setSelectedRecipes: (ids: string[]) => void;
-  setSelectedLevels: (levels: SauceLevelOrNone[]) => void;
+  setSelectedLevels: (levels: SauceLevel[]) => void;
   setReturnRate: (rate: number) => void;
 }
 
 export const useFilterStore = create<FilterState>((set) => ({
   selectedRecipes: [],
-  selectedLevels: ['none'],
+  selectedLevels: [0],
   returnRate: 0.52,
 
   selectedCity: 'fs', // 👈 Дефолтное значение (алиас)

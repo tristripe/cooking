@@ -1,8 +1,8 @@
 // packages/types/table.types.ts
 
 import {Recipe} from "@albion-type/types/recipe.types";
-import {City} from "@albion-type/types/shared.types";
-import {SauceLevelOrNone} from "@albion-type/types/sauce.types";
+import type { City } from '@albion-type/data/cities';
+import type { SauceLevel } from '@albion-type/types';
 
 export interface Margin {
   city: City;
@@ -11,7 +11,7 @@ export interface Margin {
 }
 
 export interface RecipeWithMeta extends Recipe {
-  level: SauceLevelOrNone;
+  level: SauceLevel;
   quantityPerFocus: number;
   cost: number;
   margins: Margin[];
