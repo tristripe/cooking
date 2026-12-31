@@ -22,7 +22,7 @@ describe('calculateCost', () => {
       const prices = {raw_beef: 100, bread: 50, pumpkin: 75};
       const returnRate = 0;
 
-      const cost = calculateCost(recipe, prices, 'none', returnRate);
+      const cost = calculateCost(recipe, prices, 0, returnRate);
       expect(cost).toBe(1170);
     });
 
@@ -47,7 +47,7 @@ describe('calculateCost', () => {
       };
       const returnRate = 0.5;
 
-      const cost = calculateCost(recipe, prices, 'none', returnRate);
+      const cost = calculateCost(recipe, prices, 0, returnRate);
       expect(cost).toBe(1004);
     });
   });
@@ -96,7 +96,7 @@ describe('calculateCost', () => {
         portions: 1,
         ingredients: [],
       };
-      expect(calculateCost(recipe, {}, 'none')).toBe(0);
+      expect(calculateCost(recipe, {}, 0)).toBe(0);
     });
 
     it('возвращает 0, если все цены отсутствуют', () => {
@@ -107,7 +107,7 @@ describe('calculateCost', () => {
         portions: 1,
         ingredients: [{id: 'raw_beef', quantity: 10}],
       };
-      expect(calculateCost(recipe, {}, 'none')).toBe(0);
+      expect(calculateCost(recipe, {}, 0)).toBe(0);
     });
 
     it('пропускает ингредиенты с отсутствующей ценой', () => {
@@ -124,7 +124,7 @@ describe('calculateCost', () => {
       const prices = {raw_beef: 100};
       const returnRate = 0; // 👈 Отключаем возврат
 
-      const cost = calculateCost(recipe, prices, 'none', returnRate);
+      const cost = calculateCost(recipe, prices, 0, returnRate);
       expect(cost).toBe(1000);
     });
 
@@ -141,13 +141,13 @@ describe('calculateCost', () => {
       const prices = {avalonian_energy: 200};
       const returnRate = 0.5;
 
-      const cost = calculateCost(recipe, prices, 'none', returnRate);
+      const cost = calculateCost(recipe, prices, 0, returnRate);
       expect(cost).toBe(1800);
     });
 
     it('округляет до целого', () => {
       const recipe = {id: 't', name: 'T', tier: 1, portions: 10, ingredients: [{id: 'a', quantity: 3}]};
-      expect(calculateCost(recipe, {a: 7}, 'none', 0.15)).toBe(2); // 3*7*0.85/10 = 1.785 → 2
+      expect(calculateCost(recipe, {a: 7}, 0, 0.15)).toBe(2); // 3*7*0.85/10 = 1.785 → 2
     });
 
   });

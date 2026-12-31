@@ -3,7 +3,7 @@
 import { Alert, Box, Button, Spinner, Table } from '@chakra-ui/react';
 import { RecipeRow } from './RecipeRow';
 import { useRecipeCalculations } from './useRecipeCalculations';
-import { CITIES } from "@albion-type/types";
+import { CITIES } from "@albion-type/data/cities";
 import { SELL_PRICES } from "@albion-type/data/cities";
 
 export const RecipeTable = ({ initialPrices }: { initialPrices: Record<string, number> }) => {

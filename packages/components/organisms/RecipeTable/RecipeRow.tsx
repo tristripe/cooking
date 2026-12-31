@@ -1,7 +1,7 @@
 // packages/components/organisms/RecipeTable/RecipeRow.tsx
 
 import { Table } from '@chakra-ui/react';
-import type { RecipeWithMeta, SauceLevelOrNone } from '@albion-type/types';
+import type { RecipeWithMeta, SauceLevel } from '@albion-type/types';
 
 interface RecipeRowProps {
   recipe: RecipeWithMeta;
@@ -9,8 +9,7 @@ interface RecipeRowProps {
   sellPrices: Record<string, number>;
 }
 
-const getRowBg = (level: SauceLevelOrNone): string => {
-  if (level === 'none') return 'white';
+const getRowBg = (level: SauceLevel): string => {
   switch (level) {
     case 1: return 'green.50';
     case 2: return 'blue.50';

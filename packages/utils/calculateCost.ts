@@ -1,11 +1,11 @@
 import { getSauceCost } from './getSauceCost';
 import { Recipe } from '@albion-type/types/recipe.types';
-import {SauceLevelOrNone} from "@albion-type/types";
+import type { SauceLevel } from '@albion-type/types';
 
 export const calculateCost = (
   recipe: Recipe,
   prices: Record<string, number>,
-  sauceLevel: SauceLevelOrNone,
+  sauceLevel: SauceLevel,
   returnRate: number = 0.48
 ): number => {
   // Разделяем стоимость на возвратную и невозвратную
@@ -26,7 +26,7 @@ export const calculateCost = (
 
   // Добавляем соус (он возвратный)
   let sauceCost = 0;
-  if (sauceLevel && sauceLevel !== 'none') {
+  if (sauceLevel !== 0) {
     const isFishRecipe = recipe.id.includes('fish');
     const saucePerBatch = isFishRecipe ? 27 : 90;
     const saucePrice = getSauceCost(sauceLevel, prices);

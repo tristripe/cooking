@@ -1,5 +1,5 @@
 // packages/utils/getQuantityPerFocus.ts
-import type { SauceLevel, SauceLevelOrNone } from '@albion-type/types';
+import type { SauceLevel } from '@albion-type/types';
 
 const BASE_QUANTITY: Record<string, number> = {
   'beef_stew': 60,
@@ -13,21 +13,19 @@ const BASE_QUANTITY: Record<string, number> = {
 
 export const getQuantityPerFocus = (
   recipeId: string,
-  sauceLevel: SauceLevelOrNone
+  sauceLevel: SauceLevel
 ): number => {
   const base = BASE_QUANTITY[recipeId];
   if (!base) return 0;
 
-  // 🧪 MOCK: Если нет соуса (none), пока считаем, что выход с фокуса в 2 раза больше базы
-  if (sauceLevel === 'none') {
-    return base * 2;
-  }
-
-  const multipliers: Record<SauceLevel, number> = {
-    1: 1,      // .1
-    2: 2/3,    // .2
-    3: 1/3,    // .3
+  // Множители уровня — допущение (ASSUMPTION), не проверенное в игре.
+  // Зафиксировано в спеке openspec/specs/focus-quantity; изменение требует решения владельца.
+  const LEVEL_MULTIPLIERS: Record<SauceLevel, number> = {
+    0: 2,    // без соуса
+    1: 1,    // .1
+    2: 2 / 3, // .2
+    3: 1 / 3, // .3
   };
 
-  return Math.round(base * multipliers[sauceLevel]);
+  return Math.round(base * LEVEL_MULTIPLIERS[sauceLevel]);
 };
