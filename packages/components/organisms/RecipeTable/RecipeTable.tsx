@@ -6,8 +6,8 @@ import { useRecipeCalculations } from './useRecipeCalculations';
 import { CITIES } from "@albion-type/data/cities";
 import { SELL_PRICES } from "@albion-type/data/cities";
 
-export const RecipeTable = ({ initialPrices }: { initialPrices: Record<string, number> }) => {
-  const { displayData, isLoading, isError, refetch } = useRecipeCalculations(initialPrices);
+export const RecipeTable = () => {
+  const { displayData, isLoading, isError, refetch } = useRecipeCalculations();
 
   if (isError) {
     return (

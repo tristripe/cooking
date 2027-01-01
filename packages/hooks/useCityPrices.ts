@@ -7,9 +7,8 @@ import {useMarketPrices} from "@albion-type/hooks/useMarketPrices";
  * и обновляет данные при его смене.
  */
 
-export const useCityPrices = (initialPrices?: Record<string, number>) => {
+export const useCityPrices = () => {
   const city = useFilterStore((state) => state.selectedCity);
 
-
-  return useMarketPrices(city, initialPrices);
+  return useMarketPrices(city);
 };

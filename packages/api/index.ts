@@ -8,5 +8,6 @@ export type { AlbionPriceResponse, AlbionRegion, AlbionHistoryResponse } from '.
 export { transformPrices, CITY_MAP } from './transformers/prices';
 export type { CityAlias } from './transformers/prices';
 
-// Серверные функции (только для Node.js/Next.js)
-export { getInitialPrices } from './server/getInitialPrices';
+// Единая выборка цен и фабрика опций запроса (спека market-prices)
+export { fetchPricesForCity } from './fetchPricesForCity';
+export { pricesQuery } from './pricesQuery';
