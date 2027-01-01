@@ -1,6 +1,6 @@
 // packages/hooks/useMarketPrices.ts
 
-import {useRef, useState} from 'react';
+import {useState} from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { fetchAlbionHistory } from '@albion-type/api/clients/albion';
 import { ingredients } from '@albion-type/data';

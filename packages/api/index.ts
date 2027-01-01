@@ -1,8 +1,8 @@
 // packages/api/index.ts
 
 // Клиенты
-export { fetchAlbionPrices } from './clients/albion';
-export type { AlbionPriceResponse, AlbionRegion } from './clients/albion';
+export { fetchAlbionHistory } from './clients/albion';
+export type { AlbionPriceResponse, AlbionRegion, AlbionHistoryResponse } from './clients/albion';
 
 // Трансформеры
 export { transformPrices, CITY_MAP } from './transformers/prices';

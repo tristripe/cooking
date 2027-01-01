@@ -20,7 +20,8 @@ export const usePriceStore = create<PriceOverrideState>((set) => ({
 
   clearOverride: (id) =>
     set((state) => {
-      const { [id]: _, ...rest } = state.overrides;
+      const rest = { ...state.overrides };
+      delete rest[id];
       return { overrides: rest };
     }),
 

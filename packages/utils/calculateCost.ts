@@ -34,13 +34,7 @@ export const calculateCost = (
     refundableCost += sauceCost; // соус участвует в возврате
   }
 
-  // Общая стоимость ДО возврата
-  const totalCost = refundableCost + nonRefundableCost;
-
-  // Делим на порции (обычно 10)
-  const costPerPortion = totalCost / recipe.portions;
-
-  // Применяем возврат только к возвратной части
+  // Применяем возврат только к возвратной части (на порции)
   const refundablePerPortion = refundableCost / recipe.portions;
   const nonRefundablePerPortion = nonRefundableCost / recipe.portions;
 

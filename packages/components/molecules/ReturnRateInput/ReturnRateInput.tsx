@@ -2,82 +2,58 @@
 
 import { Input, Flex, Text } from '@chakra-ui/react';
 import { useFilterStore } from '@albion-type/store/filterStore';
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState } from 'react';
+
+const ALLOWED_PATTERN = /^\d*\.?\d{0,1}$/;
+
+const toDisplay = (rate: number | null | undefined) => ((rate || 0) * 100).toFixed(1);
+
+const clampPercent = (percent: number) => Math.min(100, Math.max(0, percent));
 
 export const ReturnRateInput = () => {
   const { returnRate, setReturnRate } = useFilterStore();
 
-  const initialDisplay = ((returnRate || 0) * 100).toFixed(1);
-  const [displayValue, setDisplayValue] = useState(initialDisplay);
-  const debounceTimer = useRef<NodeJS.Timeout | null>(null);
+  // Локальный черновик — только пока поле редактируется.
+  // Вне редактирования отображаем производное значение стора (без эффекта).
+  const [draft, setDraft] = useState<string | null>(null);
+  const value = draft ?? toDisplay(returnRate);
 
-  // Синхронизация при внешнем изменении стора
-  useEffect(() => {
-    const newDisplay = ((returnRate || 0) * 100).toFixed(1);
-    setDisplayValue(newDisplay);
-  }, [returnRate]);
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const raw = e.target.value.replace(',', '.');
 
-  const updateStore = useCallback((value: string) => {
-    const normalized = value.replace(',', '.');
-    const percent = parseFloat(normalized);
-
-    if (isNaN(percent)) {
-      setReturnRate(0);
+    if (raw !== '' && !ALLOWED_PATTERN.test(raw)) {
       return;
     }
 
-    const clamped = Math.min(100, Math.max(0, percent));
-    setReturnRate(clamped / 100);
-  }, [setReturnRate]);
+    setDraft(raw);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    let raw = e.target.value;
-    raw = raw.replace(',', '.');
+    // Превышение 100 клэмпим немедленно
+    if (raw !== '' && parseFloat(raw) > 100) {
+      setDraft('100');
+      setReturnRate(1);
+      return;
+    }
 
-    // Разрешаем только цифры, точку и один знак после запятой
-    if (raw === '' || /^\d*\.?\d{0,1}$/.test(raw)) {
-      const num = parseFloat(raw);
-      if (num > 100) {
-        setDisplayValue('100');
-        // 👇 Немедленно обновляем стор с максимальным значением
-        updateStore('100');
-        return;
+    // Стор обновляется синхронно на каждый валидный ввод
+    if (raw !== '') {
+      const percent = parseFloat(raw);
+      if (!isNaN(percent)) {
+        setReturnRate(clampPercent(percent) / 100);
       }
-
-      setDisplayValue(raw);
-
-      // 👇 Дебаунс 300ms перед обновлением стора
-      if (debounceTimer.current) {
-        clearTimeout(debounceTimer.current);
-      }
-
-      debounceTimer.current = setTimeout(() => {
-        if (raw !== '' && !isNaN(parseFloat(raw))) {
-          updateStore(raw);
-        }
-      }, 300);
     }
   };
 
   const handleBlur = () => {
-    // Очищаем таймер при потере фокуса
-    if (debounceTimer.current) {
-      clearTimeout(debounceTimer.current);
-    }
+    const percent = draft === null ? NaN : parseFloat(draft.replace(',', '.'));
 
-    const normalized = displayValue.replace(',', '.');
-    const percent = parseFloat(normalized);
-
-    if (isNaN(percent)) {
-      setDisplayValue('0');
+    if (draft === '' || isNaN(percent)) {
       setReturnRate(0);
+      setDraft(null);
       return;
     }
 
-    const clamped = Math.min(100, Math.max(0, percent));
-    const fixed = clamped.toFixed(1);
-    setDisplayValue(fixed);
-    setReturnRate(clamped / 100);
+    setReturnRate(clampPercent(percent) / 100);
+    setDraft(null);
   };
 
   return (
@@ -87,8 +63,9 @@ export const ReturnRateInput = () => {
       </Text>
       <Input
         type="text"
-        value={displayValue}
+        value={value}
         onChange={handleChange}
+        onFocus={() => setDraft(toDisplay(returnRate))}
         onBlur={handleBlur}
         placeholder="52.0"
         width="100px"

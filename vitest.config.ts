@@ -11,6 +11,8 @@ export default defineConfig({
       '@albion-type/types': path.resolve(__dirname, './packages/types'),
       '@albion-type/store': path.resolve(__dirname, './packages/store'),
       '@albion-type/api': path.resolve(__dirname, './packages/api'),
+      '@albion-type/components': path.resolve(__dirname, './packages/components'),
+      '@albion-type/hooks': path.resolve(__dirname, './packages/hooks'),
     },
   },
   test: {
