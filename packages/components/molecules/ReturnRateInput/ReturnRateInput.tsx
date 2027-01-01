@@ -1,83 +1,63 @@
+// packages/components/molecules/ReturnRateInput/ReturnRateInput.tsx
+// Тонкая обвязка UI: правила преобразования процента — в @albion-type/utils/returnRate.
+// Спека: openspec/specs/return-rate-input/spec.md.
+
 'use client';
 
 import { Input, Flex, Text } from '@chakra-ui/react';
 import { useFilterStore } from '@albion-type/store/filterStore';
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState } from 'react';
+import {
+  parseReturnRatePercent,
+  clampReturnRate,
+  returnRateToDisplay,
+} from '@albion-type/utils/returnRate';
 
 export const ReturnRateInput = () => {
   const { returnRate, setReturnRate } = useFilterStore();
 
-  const initialDisplay = ((returnRate || 0) * 100).toFixed(1);
-  const [displayValue, setDisplayValue] = useState(initialDisplay);
-  const debounceTimer = useRef<NodeJS.Timeout | null>(null);
+  // Локальный черновик — только пока поле редактируется.
+  // Вне редактирования отображаем производное значение стора (без эффекта).
+  const [draft, setDraft] = useState<string | null>(null);
+  const value = draft ?? returnRateToDisplay(returnRate);
 
-  // Синхронизация при внешнем изменении стора
-  useEffect(() => {
-    const newDisplay = ((returnRate || 0) * 100).toFixed(1);
-    setDisplayValue(newDisplay);
-  }, [returnRate]);
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const raw = e.target.value;
 
-  const updateStore = useCallback((value: string) => {
-    const normalized = value.replace(',', '.');
-    const percent = parseFloat(normalized);
-
-    if (isNaN(percent)) {
-      setReturnRate(0);
+    // Пустое поле разрешено: показываем пустоту, стор не трогаем (стор пишется на blur).
+    if (raw === '') {
+      setDraft('');
       return;
     }
 
-    const clamped = Math.min(100, Math.max(0, percent));
-    setReturnRate(clamped / 100);
-  }, [setReturnRate]);
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    let raw = e.target.value;
-    raw = raw.replace(',', '.');
-
-    // Разрешаем только цифры, точку и один знак после запятой
-    if (raw === '' || /^\d*\.?\d{0,1}$/.test(raw)) {
-      const num = parseFloat(raw);
-      if (num > 100) {
-        setDisplayValue('100');
-        // 👇 Немедленно обновляем стор с максимальным значением
-        updateStore('100');
-        return;
-      }
-
-      setDisplayValue(raw);
-
-      // 👇 Дебаунс 300ms перед обновлением стора
-      if (debounceTimer.current) {
-        clearTimeout(debounceTimer.current);
-      }
-
-      debounceTimer.current = setTimeout(() => {
-        if (raw !== '' && !isNaN(parseFloat(raw))) {
-          updateStore(raw);
-        }
-      }, 300);
+    const percent = parseReturnRatePercent(raw);
+    // Мусорный ввод («abc», «1.2.3», «-5») — поле и стор не меняются.
+    if (percent === null) {
+      return;
     }
+
+    // Превышение 100 клэмпим немедленно.
+    if (percent > 100) {
+      setDraft('100');
+      setReturnRate(1);
+      return;
+    }
+
+    setDraft(raw.replace(',', '.'));
+    setReturnRate(clampReturnRate(percent) / 100);
   };
 
   const handleBlur = () => {
-    // Очищаем таймер при потере фокуса
-    if (debounceTimer.current) {
-      clearTimeout(debounceTimer.current);
-    }
+    const percent = draft === null ? null : parseReturnRatePercent(draft);
 
-    const normalized = displayValue.replace(',', '.');
-    const percent = parseFloat(normalized);
-
-    if (isNaN(percent)) {
-      setDisplayValue('0');
+    if (percent === null) {
       setReturnRate(0);
+      setDraft(null);
       return;
     }
 
-    const clamped = Math.min(100, Math.max(0, percent));
-    const fixed = clamped.toFixed(1);
-    setDisplayValue(fixed);
-    setReturnRate(clamped / 100);
+    setReturnRate(clampReturnRate(percent) / 100);
+    setDraft(null);
   };
 
   return (
@@ -87,8 +67,9 @@ export const ReturnRateInput = () => {
       </Text>
       <Input
         type="text"
-        value={displayValue}
+        value={value}
         onChange={handleChange}
+        onFocus={() => setDraft(returnRateToDisplay(returnRate))}
         onBlur={handleBlur}
         placeholder="52.0"
         width="100px"

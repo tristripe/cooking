@@ -11,11 +11,11 @@ import {useCityPrices} from "@albion-type/hooks";
 
 const ALL_LEVELS: SauceLevel[] = [0, 1, 2, 3];
 
-export const useRecipeCalculations = (initialPrices?: Record<string, number>) => {
+export const useRecipeCalculations = () => {
   const overrides = usePriceStore((state) => state.overrides);
   const { selectedRecipes, selectedLevels, returnRate } = useFilterStore();
 
-  const { data: prices, isLoading, isError, refetch } = useCityPrices(initialPrices);
+  const { data: prices, isLoading, isError, refetch } = useCityPrices();
 
   const currentPrices = useMemo(() => {
     return { ...(prices ?? {}), ...overrides };

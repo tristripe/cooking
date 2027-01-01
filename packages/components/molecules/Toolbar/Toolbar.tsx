@@ -12,7 +12,7 @@ const LevelSelector = dynamic(
   { ssr: false }
 );
 
-import {Button, Flex} from '@chakra-ui/react';
+import {Flex} from '@chakra-ui/react';
 import recipes from '@albion-type/data/recipes.json';
 import {useFilterStore} from "@albion-type/store/filterStore";
 import {CitySelector, PriceFetcher, ReturnRateInput, SaucePriceInputs} from "@albion-type/components/molecules";

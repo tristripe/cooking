@@ -5,7 +5,7 @@ import { defineRecipe } from '@chakra-ui/react';
 export const inputRecipe = defineRecipe({
   base: {
     width: '100px',
-    MozAppearance: 'textfield',
+    appearance: 'textfield',
     '&::-webkit-outer-spin-button': {
       display: 'none',
     },

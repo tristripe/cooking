@@ -2,7 +2,7 @@
 
 import { create } from 'zustand';
 import type { SauceLevel } from '@albion-type/types';
-import type { City } from '@albion-type/data/cities';
+import { DEFAULT_CITY, type City } from '@albion-type/data/cities';
 
 interface FilterState {
   selectedRecipes: string[];
@@ -22,7 +22,7 @@ export const useFilterStore = create<FilterState>((set) => ({
   selectedLevels: [0],
   returnRate: 0.52,
 
-  selectedCity: 'fs', // 👈 Дефолтное значение (алиас)
+  selectedCity: DEFAULT_CITY, // 👈 Дефолт из data-слоя — та же константа, что и в SSR-предзагрузке
 
   setSelectedCity: (city) => set({ selectedCity: city }),
 
